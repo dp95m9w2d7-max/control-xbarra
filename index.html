@@ -3,114 +3,201 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>control_xbarra.html — Carta de Control X̄ (X-barra) y R</title>
-  <style>
-    /* =========================
-       ESTILOS (PRESENTACIÓN)
-       ========================= */
-    :root{
-      --bg:#0b1020;
-      --card:#121a33;
-      --card2:#0f1730;
-      --text:#e9ecf6;
-      --muted:#b9c0da;
-      --grid:#283055;
+  <title>SPC Pro — Calculadora X̄–R (offline, 1 archivo)</title>
 
-      --accent:#7aa2ff; /* datos */
-      --center:#a6ffcb; /* LC */
-      --ucl:#ffb86b;    /* LCS */
-      --lcl:#ff6b93;    /* LCI */
-      --tableBorder:#273055;
+  <style>
+    /* =========================================================
+       SPC Pro — UI premium (sin frameworks, offline)
+       - Diseño: laboratorio industrial moderno (no Matrix).
+       - Tipografía: system + monospace para números.
+       ========================================================= */
+
+    :root{
+      --bg0:#050812;
+      --bg1:#070b1a;
+      --panel: rgba(255,255,255,0.06);
+      --panel2: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.12);
+      --border2: rgba(255,255,255,0.08);
+
+      --text:#eaf0ff;
+      --muted:#a8b3da;
+      --muted2:#7f8bb8;
+
+      --data:#66a9ff;    /* serie Xbar / R */
+      --center:#6dffcc;  /* CL */
+      --ucl:#ffbf6b;     /* UCL */
+      --lcl:#ff5f86;     /* LCL */
+      --grid:#243060;
+
+      --good:#35e39a;
+      --warn:#ffbf6b;
+      --bad:#ff5f86;
 
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
       --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      --radius: 18px;
     }
 
-    html, body{
-      background: radial-gradient(1200px 700px at 20% 15%, #1a2350 0%, var(--bg) 55%) fixed;
-      color: var(--text);
-      font-family: var(--sans);
-      margin: 0;
-      padding: 0;
+    *{ box-sizing:border-box; }
+
+    html,body{
+      margin:0;
+      padding:0;
+      background:
+        radial-gradient(900px 500px at 15% 12%, rgba(66, 118, 255, 0.20) 0%, rgba(0,0,0,0) 62%),
+        radial-gradient(1100px 700px at 85% 20%, rgba(0, 255, 204, 0.12) 0%, rgba(0,0,0,0) 60%),
+        radial-gradient(900px 600px at 70% 90%, rgba(255, 191, 107, 0.10) 0%, rgba(0,0,0,0) 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      color:var(--text);
+      font-family:var(--sans);
     }
 
     .wrap{
-      max-width: 1100px;
-      margin: 36px auto;
-      padding: 0 18px 42px;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 26px 18px 42px;
     }
 
     header{
       display:flex;
       align-items:flex-start;
       justify-content:space-between;
-      gap: 16px;
-      margin-bottom: 18px;
+      gap:16px;
+      margin-bottom: 14px;
+    }
+
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .titleRow{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border2);
+      color: rgba(234,240,255,0.9);
+      font-size: 12px;
+      letter-spacing: .25px;
+      user-select:none;
+    }
+
+    .dot{
+      width:10px;height:10px;border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(255,255,255,0.0));
+      box-shadow: 0 0 14px rgba(102,169,255,0.6);
     }
 
     h1{
+      margin:0;
       font-size: 22px;
-      margin: 0 0 6px;
-      letter-spacing: 0.2px;
+      letter-spacing: .3px;
+      line-height: 1.1;
     }
 
     .subtitle{
+      margin:0;
       color: var(--muted);
-      margin: 0;
-      line-height: 1.35;
-      max-width: 70ch;
       font-size: 14px;
+      line-height: 1.45;
+      max-width: 78ch;
     }
 
-    .pill{
-      font-family: var(--mono);
-      font-size: 12px;
-      color: #d6dbf7;
+    .actionsTop{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      align-items:flex-start;
+    }
+
+    .btn{
+      appearance:none;
+      border: 1px solid var(--border);
       background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.10);
-      padding: 8px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-      height: fit-content;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      cursor:pointer;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      user-select:none;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,0.09); }
+    .btn:active{ transform: translateY(0px); }
+    .btnPrimary{
+      background: linear-gradient(180deg, rgba(102,169,255,0.18), rgba(102,169,255,0.06));
+      border-color: rgba(102,169,255,0.35);
+    }
+    .btnDanger{
+      background: linear-gradient(180deg, rgba(255,95,134,0.14), rgba(255,95,134,0.05));
+      border-color: rgba(255,95,134,0.35);
+    }
+    .btnGhost{
+      background: transparent;
+      border-color: rgba(255,255,255,0.10);
+      color: rgba(234,240,255,0.9);
     }
 
     .grid{
       display:grid;
       grid-template-columns: 1.1fr 0.9fr;
-      gap: 18px;
+      gap: 16px;
       align-items:start;
+      margin-top: 14px;
     }
-
     @media (max-width: 980px){
       .grid{ grid-template-columns: 1fr; }
+      .actionsTop{ justify-content:flex-start; }
     }
 
     .card{
-      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
-      border: 1px solid rgba(255,255,255,0.10);
-      border-radius: 16px;
-      padding: 16px 16px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--panel), var(--panel2));
       box-shadow:
-        0 18px 40px rgba(0,0,0,0.35),
-        inset 0 1px 0 rgba(255,255,255,0.05);
+        0 24px 60px rgba(0,0,0,0.48),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+      padding: 14px;
+      overflow:hidden;
     }
 
-    .card h2{
-      margin: 0 0 10px;
-      font-size: 16px;
-      letter-spacing: 0.2px;
+    .cardHeader{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+      margin-bottom: 10px;
     }
 
-    .card p, .card li{
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.5;
+    .cardHeader h2{
+      margin:0;
+      font-size: 15px;
+      letter-spacing: .25px;
     }
 
-    .card ul{
-      margin: 10px 0 0 18px;
-      padding: 0;
+    .small{
+      color: var(--muted2);
+      font-size: 12.5px;
+      line-height: 1.45;
     }
+
+    .mono{ font-family: var(--mono); }
 
     .split{
       display:grid;
@@ -121,127 +208,248 @@
       .split{ grid-template-columns: 1fr; }
     }
 
-    .mini{
-      background: rgba(0,0,0,0.18);
-      border: 1px solid rgba(255,255,255,0.10);
+    textarea{
+      width:100%;
+      min-height: 210px;
+      resize: vertical;
       border-radius: 14px;
-      padding: 12px;
-    }
-
-    .mini h3{
-      margin: 0 0 8px;
-      font-size: 13px;
-      color: #dfe5ff;
-      letter-spacing: 0.2px;
-    }
-
-    .kv{
-      display:grid;
-      grid-template-columns: 160px 1fr;
-      gap: 6px 10px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.20);
+      color: var(--text);
+      padding: 12px 12px;
       font-family: var(--mono);
       font-size: 12.5px;
+      line-height: 1.55;
+      outline:none;
+    }
+    textarea:focus{
+      border-color: rgba(102,169,255,0.45);
+      box-shadow: 0 0 0 3px rgba(102,169,255,0.12);
+    }
+
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-top: 10px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width: 180px;
+      flex: 1;
+    }
+
+    label{
+      font-size: 12px;
+      color: rgba(234,240,255,0.85);
+      letter-spacing: .2px;
+    }
+
+    select, input[type="number"]{
+      width:100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.20);
+      color: var(--text);
+      padding: 10px 10px;
+      font-size: 13px;
+      outline:none;
+    }
+    select:focus, input[type="number"]:focus{
+      border-color: rgba(102,169,255,0.45);
+      box-shadow: 0 0 0 3px rgba(102,169,255,0.12);
+    }
+
+    .status{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.18);
+      margin-top: 10px;
+    }
+    .statusLeft{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .statusTitle{
+      font-weight: 650;
+      letter-spacing: .2px;
+      font-size: 13px;
+    }
+    .statusSub{
+      font-size: 12.5px;
+      color: var(--muted);
       line-height: 1.35;
     }
-
-    .kv .k{
-      color: #cfd6f7;
-      opacity: 0.9;
-      white-space: nowrap;
+    .pill{
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      white-space:nowrap;
     }
-    .kv .v{
-      color: #ffffff;
-      overflow-wrap: anywhere;
-    }
+    .pill.good{ border-color: rgba(53,227,154,0.35); box-shadow: 0 0 0 3px rgba(53,227,154,0.10) inset; }
+    .pill.warn{ border-color: rgba(255,191,107,0.35); box-shadow: 0 0 0 3px rgba(255,191,107,0.10) inset; }
+    .pill.bad{  border-color: rgba(255,95,134,0.35);  box-shadow: 0 0 0 3px rgba(255,95,134,0.10) inset; }
 
     table{
-      width: 100%;
+      width:100%;
       border-collapse: collapse;
-      font-size: 13.5px;
       overflow:hidden;
-      border-radius: 12px;
-      border: 1px solid var(--tableBorder);
-      background: rgba(0,0,0,0.14);
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.16);
     }
-
-    th, td{
+    thead th{
+      text-align:left;
       padding: 10px 10px;
-      border-bottom: 1px solid var(--tableBorder);
-      vertical-align: top;
-    }
-
-    th{
-      text-align: left;
       font-size: 12px;
-      letter-spacing: 0.35px;
       text-transform: uppercase;
-      color: #dbe1ff;
-      background: rgba(122,162,255,0.10);
+      letter-spacing: .35px;
+      color: rgba(234,240,255,0.9);
+      background: rgba(102,169,255,0.12);
+      border-bottom: 1px solid rgba(255,255,255,0.10);
     }
-
-    tr:last-child td{ border-bottom: none; }
-
-    .mono{
-      font-family: var(--mono);
+    tbody td{
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      vertical-align: top;
+      font-size: 13px;
+      color: rgba(234,240,255,0.92);
     }
+    tbody tr:last-child td{ border-bottom: none; }
 
-    .values{
+    .chips{
       display:flex;
+      gap:6px;
       flex-wrap:wrap;
-      gap: 6px;
     }
     .chip{
       font-family: var(--mono);
       font-size: 12px;
       padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.06);
       border: 1px solid rgba(255,255,255,0.10);
-      color: #e9ecf6;
+      background: rgba(255,255,255,0.06);
+      color: rgba(234,240,255,0.95);
+    }
+    .chip.out{
+      border-color: rgba(255,95,134,0.45);
+      background: rgba(255,95,134,0.10);
     }
 
-    .chartWrap{
-      padding: 10px;
-      background: rgba(0,0,0,0.18);
+    .charts{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .chartBox{
+      border-radius: 16px;
       border: 1px solid rgba(255,255,255,0.10);
-      border-radius: 14px;
+      background: rgba(0,0,0,0.18);
+      padding: 10px;
     }
 
     canvas{
-      width: 100%;
-      height: 380px; /* responsivo: CSS define tamaño visual; JS ajusta resolución */
+      width:100%;
+      height: 360px;
       display:block;
       border-radius: 12px;
-      background: rgba(10,14,30,0.65);
+      background: radial-gradient(900px 500px at 30% 15%, rgba(102,169,255,0.10), rgba(0,0,0,0) 55%), rgba(5,8,18,0.65);
     }
 
     .legend{
       display:flex;
       flex-wrap:wrap;
       gap: 10px 14px;
+      align-items:center;
       margin-top: 10px;
       color: var(--muted);
       font-size: 13px;
-      align-items:center;
+    }
+    .legendItem{ display:flex; align-items:center; gap:8px; white-space:nowrap; }
+    .swatch{
+      width:14px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,0.18);
+      background: var(--grid);
     }
 
-    .legendItem{
-      display:flex;
-      align-items:center;
-      gap: 8px;
+    details{
+      margin-top: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.16);
+      padding: 10px 12px;
+    }
+    summary{
+      cursor:pointer;
+      font-weight: 650;
+      letter-spacing: .2px;
+      user-select:none;
+    }
+    .steps{
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .steps code{
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: rgba(234,240,255,0.92);
+      background: rgba(255,255,255,0.06);
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.10);
       white-space: nowrap;
     }
-    .swatch{
-      width: 14px;
-      height: 10px;
-      border-radius: 3px;
-      background: var(--grid);
-      border: 1px solid rgba(255,255,255,0.18);
-    }
 
-    .footerNote{
-      margin-top: 12px;
-      color: rgba(233,236,246,0.65);
+    .miniGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 560px){
+      .miniGrid{ grid-template-columns: 1fr; }
+    }
+    .kv{
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.18);
+      padding: 10px;
+    }
+    .kv h3{
+      margin:0 0 8px;
+      font-size: 13px;
+      color: rgba(234,240,255,0.92);
+      letter-spacing: .2px;
+    }
+    .kvGrid{
+      display:grid;
+      grid-template-columns: 170px 1fr;
+      gap: 6px 10px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+    .kvGrid .k{ color: rgba(234,240,255,0.75); }
+    .kvGrid .v{ color: rgba(255,255,255,0.95); overflow-wrap:anywhere; }
+
+    .footer{
+      margin-top: 14px;
+      color: rgba(234,240,255,0.55);
       font-size: 12.5px;
       line-height: 1.45;
     }
@@ -251,610 +459,1085 @@
 <body>
   <div class="wrap">
     <header>
-      <div>
-        <h1>Carta de Control X̄ (X-barra) y R — Cálculo paso a paso (n = 5)</h1>
+      <div class="brand">
+        <div class="titleRow">
+          <span class="badge"><span class="dot"></span> SPC Pro</span>
+          <span class="badge mono">X̄–R • offline • 1 archivo</span>
+          <span class="badge mono" id="buildTag">build: stable</span>
+        </div>
+        <h1>La calculadora perra de Cartas de Control X̄–R</h1>
         <p class="subtitle">
-          Archivo 100% offline (HTML + CSS + JavaScript puro). Calcula medias diarias, rangos, X̄̄, R̄ y límites de control, y
-          dibuja una carta X̄ profesional en Canvas.
+          Pega tus subgrupos, calcula todo automático, grafica X̄ y R con ejes bien escalados, detecta puntos fuera de control y exporta PNG.
+          Sin internet, sin frameworks, con constantes reales por tamaño de subgrupo.
         </p>
       </div>
-      <div class="pill">control_xbarra.html</div>
+
+      <div class="actionsTop">
+        <button class="btn btnGhost" id="btnLoadExample" title="Cargar ejemplo clásico">
+          ⛓️ Cargar ejemplo
+        </button>
+        <button class="btn btnGhost" id="btnRandom" title="Generar datos demo con ruido controlado">
+          🎲 Demo aleatorio
+        </button>
+        <button class="btn btnGhost" id="btnSave" title="Guardar dataset en el navegador">
+          💾 Guardar
+        </button>
+        <button class="btn btnDanger" id="btnReset" title="Borrar dataset guardado">
+          🧨 Reset
+        </button>
+        <button class="btn btnPrimary" id="btnCompute" title="Calcular y graficar">
+          ⚡ Calcular
+        </button>
+      </div>
     </header>
 
     <div class="grid">
-      <!-- =========================
-           COLUMNA IZQUIERDA: TABLA + GRÁFICA
-           ========================= -->
+      <!-- =======================
+           Panel: Datos de entrada
+           ======================= -->
       <section class="card">
-        <h2>1) Datos, medias (X̄) y rangos (R) por día</h2>
+        <div class="cardHeader">
+          <div>
+            <h2>1) Datos de entrada</h2>
+            <div class="small">
+              Formato libre: un subgrupo por línea. Puedes separar por coma, espacio o tab. Ejemplo:<br/>
+              <span class="mono">10.1, 10.0, 10.2, 9.9, 10.1</span>
+            </div>
+          </div>
+          <div class="small mono" id="dataHint">n: auto</div>
+        </div>
 
-        <table id="tablaResultados" aria-label="Tabla de resultados Xbarra y R">
-          <thead>
-            <tr>
-              <th style="width: 70px;">Día</th>
-              <th>Valores (mm)</th>
-              <th style="width: 110px;">Media X̄</th>
-              <th style="width: 110px;">Rango R</th>
-            </tr>
-          </thead>
-          <tbody>
-            <!-- JS inserta filas -->
-          </tbody>
-        </table>
+        <textarea id="inputData" spellcheck="false"></textarea>
 
-        <div style="height:14px"></div>
-
-        <h2>2) Carta de Control X̄</h2>
-        <div class="chartWrap">
-          <canvas id="xbarChart" aria-label="Carta de Control Xbarra"></canvas>
-          <div class="legend" aria-label="Leyenda">
-            <div class="legendItem"><span class="swatch" style="background: var(--accent);"></span>Datos (X̄ por día)</div>
-            <div class="legendItem"><span class="swatch" style="background: var(--center);"></span>Línea central (X̄̄)</div>
-            <div class="legendItem"><span class="swatch" style="background: var(--ucl);"></span>LCS</div>
-            <div class="legendItem"><span class="swatch" style="background: var(--lcl);"></span>LCI</div>
+        <div class="row">
+          <div class="field">
+            <label for="chartMode">Modo de carta</label>
+            <select id="chartMode">
+              <option value="xbar_r" selected>X̄ y R (recomendado)</option>
+              <option value="xbar_only">Solo X̄</option>
+              <option value="r_only">Solo R</option>
+            </select>
           </div>
 
-          <div class="footerNote" id="interpretacion">
-            <!-- JS inserta interpretación -->
+          <div class="field">
+            <label for="ruleMode">Detección de señales</label>
+            <select id="ruleMode">
+              <option value="basic" selected>Básico (fuera de LCS/LCI)</option>
+              <option value="we1">Western Electric #1 (fuera de 3σ aprox)</option>
+              <option value="we12">WE #1 + #2 (2 de 3 en zona A aprox)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="decimals">Decimales (cálculo/visual)</label>
+            <input id="decimals" type="number" min="2" max="6" step="1" value="4"/>
           </div>
         </div>
+
+        <div class="status" id="statusBox">
+          <div class="statusLeft">
+            <div class="statusTitle" id="statusTitle">Listo</div>
+            <div class="statusSub" id="statusSub">Pega tus subgrupos y presiona “Calcular”.</div>
+          </div>
+          <div class="pill mono" id="statusPill">OK</div>
+        </div>
+
+        <details>
+          <summary>¿Cómo usar esto para ejercicios similares?</summary>
+          <div class="steps">
+            <ul>
+              <li>Un subgrupo por línea. Todos los subgrupos deben tener el <b>mismo n</b> (ej: 5 mediciones por día).</li>
+              <li>Presiona <b>Calcular</b>. Se generan tabla, límites, señales y gráficas.</li>
+              <li>Para otro ejercicio, solo cambia el bloque de líneas (los números) y recalcula.</li>
+              <li>Si cambias <code>n</code> (tamaño del subgrupo), el sistema usa constantes reales <code>A2</code>, <code>D3</code>, <code>D4</code> según la tabla integrada.</li>
+            </ul>
+          </div>
+        </details>
       </section>
 
-      <!-- =========================
-           COLUMNA DERECHA: EXPLICACIÓN + PASOS
-           ========================= -->
+      <!-- =======================
+           Panel: Resultados
+           ======================= -->
       <aside class="card">
-        <h2>¿Qué es una carta X̄ y qué significan los límites?</h2>
-        <p>
-          Una <b>carta de control X̄ (X-barra)</b> es una herramienta de Control Estadístico de Procesos (SPC) que monitorea
-          la <b>tendencia del promedio</b> de una característica (aquí: diámetro en mm) en subgrupos de tamaño <span class="mono">n</span>.
-          En vez de graficar cada medición individual, graficamos la <b>media de cada subgrupo</b> (cada día).
-        </p>
-        <p>
-          Los <b>límites de control</b> (LCS y LCI) no son tolerancias de ingeniería: son fronteras estadísticas para detectar
-          <b>causas especiales</b> (algo “raro” fuera del comportamiento natural del proceso).
-          La <b>línea central</b> es <b>X̄̄</b>, el promedio de las medias.
-        </p>
-
-        <div class="split" style="margin-top: 12px;">
-          <div class="mini">
-            <h3>Constantes para X̄-R (n = 5)</h3>
-            <div class="kv" id="constantesKV">
-              <!-- JS llena -->
-            </div>
+        <div class="cardHeader">
+          <div>
+            <h2>2) Resultados globales</h2>
+            <div class="small">X̄̄, R̄, límites y constantes usadas.</div>
           </div>
-          <div class="mini">
-            <h3>Resultados globales</h3>
-            <div class="kv" id="globalKV">
-              <!-- JS llena -->
-            </div>
+          <div class="small mono" id="constUsed">A2/D3/D4</div>
+        </div>
+
+        <div class="miniGrid">
+          <div class="kv">
+            <h3>Constantes (según n)</h3>
+            <div class="kvGrid" id="kvConst"></div>
+          </div>
+
+          <div class="kv">
+            <h3>Límites X̄</h3>
+            <div class="kvGrid" id="kvX"></div>
+          </div>
+
+          <div class="kv">
+            <h3>Límites R</h3>
+            <div class="kvGrid" id="kvR"></div>
+          </div>
+
+          <div class="kv">
+            <h3>Diagnóstico</h3>
+            <div class="kvGrid" id="kvDiag"></div>
           </div>
         </div>
 
-        <div class="mini" style="margin-top: 12px;">
-          <h3>Cálculo paso a paso (resumen)</h3>
-          <ol style="margin: 8px 0 0 18px; color: var(--muted); line-height: 1.55;">
-            <li>
-              Para cada día:
-              <span class="mono">X̄ = (x₁ + x₂ + x₃ + x₄ + x₅) / 5</span>
-              y <span class="mono">R = max(x) − min(x)</span>.
-            </li>
-            <li>
-              Con las 4 medias diarias:
-              <span class="mono">X̄̄ = (X̄₁ + X̄₂ + X̄₃ + X̄₄) / 4</span>.
-            </li>
-            <li>
-              Con los 4 rangos diarios:
-              <span class="mono">R̄ = (R₁ + R₂ + R₃ + R₄) / 4</span>.
-            </li>
-            <li>
-              Límites de control para X̄:
-              <span class="mono">LCS = X̄̄ + A2·R̄</span> y
-              <span class="mono">LCI = X̄̄ − A2·R̄</span>.
-            </li>
-          </ol>
-        </div>
+        <details open>
+          <summary>Explicación rápida (para defenderlo)</summary>
+          <div class="steps" id="explainBox">
+            <p>
+              Una carta <b>X̄</b> monitorea el <b>promedio por subgrupo</b> (p. ej., por día). La carta <b>R</b> monitorea la
+              <b>variabilidad intragrupo</b> mediante el rango. Los límites de control no son tolerancias; son fronteras estadísticas
+              para detectar <b>causas especiales</b>.
+            </p>
+            <p class="mono" id="formulaBox"></p>
+          </div>
+        </details>
 
-        <div class="mini" style="margin-top: 12px;">
-          <h3>Interpretación básica</h3>
-          <p style="margin: 8px 0 0;">
-            Si un punto (una media diaria) cae <b>fuera</b> de LCS/LCI, hay evidencia de causa especial. Si todos caen dentro,
-            el proceso luce <b>estable</b> (ojo: estable no significa “capaz” respecto a tolerancias; eso es otro análisis).
-          </p>
+        <div class="footer">
+          Tip nerd: “estable” (bajo control) no es lo mismo que “capaz” (cumplir tolerancias). La capacidad (Cp/Cpk) es otro capítulo.
         </div>
       </aside>
     </div>
+
+    <!-- =======================
+         Tabla + Gráficas
+         ======================= -->
+    <section class="card" style="margin-top:16px;">
+      <div class="cardHeader">
+        <div>
+          <h2>3) Tabla por subgrupo</h2>
+          <div class="small">Subgrupo | Valores | X̄ | R (resalta señales)</div>
+        </div>
+        <div class="row" style="margin-top:0;">
+          <button class="btn btnGhost" id="btnExportX">⬇️ PNG X̄</button>
+          <button class="btn btnGhost" id="btnExportR">⬇️ PNG R</button>
+        </div>
+      </div>
+
+      <table id="resultsTable" aria-label="Resultados por subgrupo">
+        <thead>
+          <tr>
+            <th style="width:90px;">Subgrupo</th>
+            <th>Valores</th>
+            <th style="width:120px;">X̄</th>
+            <th style="width:120px;">R</th>
+            <th style="width:160px;">Señal</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div style="height:12px"></div>
+
+      <div class="charts" id="chartsArea">
+        <div class="chartBox" id="boxX">
+          <div class="cardHeader" style="margin-bottom:8px;">
+            <div>
+              <h2 style="font-size:14px;margin:0;">Carta X̄</h2>
+              <div class="small">Puntos = medias por subgrupo. Líneas = LC/LCS/LCI.</div>
+            </div>
+            <div class="small mono" id="xMeta">—</div>
+          </div>
+          <canvas id="chartX" aria-label="Carta X-barra"></canvas>
+          <div class="legend">
+            <div class="legendItem"><span class="swatch" style="background:var(--data)"></span>Datos (X̄)</div>
+            <div class="legendItem"><span class="swatch" style="background:var(--center)"></span>LC (X̄̄)</div>
+            <div class="legendItem"><span class="swatch" style="background:var(--ucl)"></span>LCS</div>
+            <div class="legendItem"><span class="swatch" style="background:var(--lcl)"></span>LCI</div>
+          </div>
+        </div>
+
+        <div class="chartBox" id="boxR">
+          <div class="cardHeader" style="margin-bottom:8px;">
+            <div>
+              <h2 style="font-size:14px;margin:0;">Carta R</h2>
+              <div class="small">Puntos = rangos por subgrupo. Líneas = LC/LCS/LCI.</div>
+            </div>
+            <div class="small mono" id="rMeta">—</div>
+          </div>
+          <canvas id="chartR" aria-label="Carta R"></canvas>
+          <div class="legend">
+            <div class="legendItem"><span class="swatch" style="background:var(--data)"></span>Datos (R)</div>
+            <div class="legendItem"><span class="swatch" style="background:var(--center)"></span>LC (R̄)</div>
+            <div class="legendItem"><span class="swatch" style="background:var(--ucl)"></span>LCS</div>
+            <div class="legendItem"><span class="swatch" style="background:var(--lcl)"></span>LCI</div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
-    /* =========================
-       LÓGICA (JAVASCRIPT)
-       - Sin frameworks
-       - Fácil de modificar: cambia "DATA" o "n" y se recalcula todo
-       ========================= */
+    /* =========================================================
+       SPC Pro — Motor X̄–R (JS puro)
+       - Constantes A2, D3, D4 por n (2..10) integradas.
+       - Parsing flexible.
+       - Señales básicas + aproximación WE.
+       - Canvas con escalado HiDPI y estilo pro.
+       ========================================================= */
 
-    // -------------------------
-    // 1) DATOS DE ENTRADA
-    // -------------------------
-    const DATA = [
-      { day: 1, values: [10.1, 10.0, 10.2,  9.9, 10.1] },
-      { day: 2, values: [10.2, 10.1,  9.8, 10.0, 10.1] },
-      { day: 3, values: [10.0,  9.9, 10.1, 10.2, 10.0] },
-      { day: 4, values: [ 9.8, 10.1, 10.0, 10.2,  9.9] },
-    ];
-
-    // Tamaño de subgrupo (n). Aquí: 5.
-    const n = 5;
-
-    // -------------------------
-    // 2) CONSTANTES X̄-R PARA n=5 (reales)
-    // -------------------------
+    // --------------------------
+    // Constantes estándar X̄–R (A2, D3, D4) para n = 2..10
+    // (Valores típicos de tablas SPC / AIAG / Montgomery)
+    // --------------------------
     const CONSTANTS = {
-      A2: 0.577,
-      D3: 0.0,
-      D4: 2.114
+      2:  {A2:1.880, D3:0.000, D4:3.267},
+      3:  {A2:1.023, D3:0.000, D4:2.574},
+      4:  {A2:0.729, D3:0.000, D4:2.282},
+      5:  {A2:0.577, D3:0.000, D4:2.114},
+      6:  {A2:0.483, D3:0.000, D4:2.004},
+      7:  {A2:0.419, D3:0.076, D4:1.924},
+      8:  {A2:0.373, D3:0.136, D4:1.864},
+      9:  {A2:0.337, D3:0.184, D4:1.816},
+      10: {A2:0.308, D3:0.223, D4:1.777},
     };
 
-    // -------------------------
-    // 3) UTILIDADES NUMÉRICAS
-    // -------------------------
-    function mean(arr){
-      const s = arr.reduce((a,b)=>a+b,0);
-      return s / arr.length;
+    // --------------------------
+    // Estado UI
+    // --------------------------
+    const el = {
+      input: document.getElementById('inputData'),
+      btnCompute: document.getElementById('btnCompute'),
+      btnLoadExample: document.getElementById('btnLoadExample'),
+      btnRandom: document.getElementById('btnRandom'),
+      btnSave: document.getElementById('btnSave'),
+      btnReset: document.getElementById('btnReset'),
+      chartMode: document.getElementById('chartMode'),
+      ruleMode: document.getElementById('ruleMode'),
+      decimals: document.getElementById('decimals'),
+
+      statusTitle: document.getElementById('statusTitle'),
+      statusSub: document.getElementById('statusSub'),
+      statusPill: document.getElementById('statusPill'),
+      dataHint: document.getElementById('dataHint'),
+
+      resultsBody: document.querySelector('#resultsTable tbody'),
+
+      kvConst: document.getElementById('kvConst'),
+      kvX: document.getElementById('kvX'),
+      kvR: document.getElementById('kvR'),
+      kvDiag: document.getElementById('kvDiag'),
+      constUsed: document.getElementById('constUsed'),
+
+      formulaBox: document.getElementById('formulaBox'),
+
+      chartX: document.getElementById('chartX'),
+      chartR: document.getElementById('chartR'),
+      boxX: document.getElementById('boxX'),
+      boxR: document.getElementById('boxR'),
+      chartsArea: document.getElementById('chartsArea'),
+
+      xMeta: document.getElementById('xMeta'),
+      rMeta: document.getElementById('rMeta'),
+
+      btnExportX: document.getElementById('btnExportX'),
+      btnExportR: document.getElementById('btnExportR'),
+    };
+
+    // --------------------------
+    // Utilidades numéricas
+    // --------------------------
+    const mean = arr => arr.reduce((a,b)=>a+b,0) / arr.length;
+    const min = arr => Math.min(...arr);
+    const max = arr => Math.max(...arr);
+
+    function fmt(x, d=4){
+      if (!Number.isFinite(x)) return '—';
+      return x.toFixed(d);
     }
 
-    function min(arr){ return Math.min(...arr); }
-    function max(arr){ return Math.max(...arr); }
+    function setStatus(kind, title, sub){
+      el.statusTitle.textContent = title;
+      el.statusSub.textContent = sub;
 
-    // Formateo profesional: fijo a 4 decimales cuando es “estadístico”
-    // y a 2-3 cuando es “medición”; aquí usamos 4 para medias/límites.
-    function fmt(x, decimals=4){
-      return Number.isFinite(x) ? x.toFixed(decimals) : "—";
+      el.statusPill.classList.remove('good','warn','bad');
+      if(kind==='good'){ el.statusPill.classList.add('good'); el.statusPill.textContent = 'OK'; }
+      else if(kind==='warn'){ el.statusPill.classList.add('warn'); el.statusPill.textContent = 'REVISA'; }
+      else { el.statusPill.classList.add('bad'); el.statusPill.textContent = 'ERROR'; }
     }
 
-    // -------------------------
-    // 4) CÁLCULO PASO A PASO
-    // -------------------------
-    // Por día: X̄ y R
-    const perDay = DATA.map(d => {
-      const xbar = mean(d.values);
-      const r = max(d.values) - min(d.values);
-      return { day: d.day, values: d.values.slice(), xbar, r };
-    });
+    // --------------------------
+    // Parsing de input (flexible)
+    // - Un subgrupo por línea
+    // - Separadores: coma, espacio, tab, punto y coma
+    // - Ignora líneas vacías y comentarios (# o // al inicio)
+    // --------------------------
+    function parseInput(text){
+      const lines = text.split(/\r?\n/);
+      const groups = [];
 
-    // X̄̄ y R̄
-    const xbarbar = mean(perDay.map(d => d.xbar));
-    const rbar = mean(perDay.map(d => d.r));
+      for(const raw of lines){
+        const line = raw.trim();
+        if(!line) continue;
+        if(line.startsWith('#') || line.startsWith('//')) continue;
 
-    // Límites de control para X̄
-    const UCL = xbarbar + (CONSTANTS.A2 * rbar); // LCS
-    const LCL = xbarbar - (CONSTANTS.A2 * rbar); // LCI
+        // Reemplaza ; por , para normalizar
+        const normalized = line.replace(/;/g, ',');
+        // Separa por coma o espacios/tab múltiples
+        const parts = normalized.split(/[\s,]+/).filter(Boolean);
 
-    // (Opcional, para completar el combo X̄-R) Límites para la carta R:
-    const RUCL = CONSTANTS.D4 * rbar;
-    const RLCL = CONSTANTS.D3 * rbar;
-
-    // -------------------------
-    // 5) RENDER: TABLA
-    // -------------------------
-    function renderTable(){
-      const tbody = document.querySelector("#tablaResultados tbody");
-      tbody.innerHTML = "";
-
-      perDay.forEach(row => {
-        const tr = document.createElement("tr");
-
-        const tdDay = document.createElement("td");
-        tdDay.className = "mono";
-        tdDay.textContent = row.day;
-
-        const tdVals = document.createElement("td");
-        const valuesWrap = document.createElement("div");
-        valuesWrap.className = "values";
-        row.values.forEach(v => {
-          const chip = document.createElement("span");
-          chip.className = "chip";
-          chip.textContent = v.toFixed(1);
-          valuesWrap.appendChild(chip);
-        });
-        tdVals.appendChild(valuesWrap);
-
-        const tdMean = document.createElement("td");
-        tdMean.className = "mono";
-        tdMean.textContent = fmt(row.xbar, 4);
-
-        const tdR = document.createElement("td");
-        tdR.className = "mono";
-        tdR.textContent = fmt(row.r, 4);
-
-        tr.appendChild(tdDay);
-        tr.appendChild(tdVals);
-        tr.appendChild(tdMean);
-        tr.appendChild(tdR);
-
-        tbody.appendChild(tr);
-      });
-    }
-
-    // -------------------------
-    // 6) RENDER: KPIs / CONSTANTES
-    // -------------------------
-    function renderKVs(){
-      const c = document.getElementById("constantesKV");
-      c.innerHTML = `
-        <div class="k">n</div><div class="v">${n}</div>
-        <div class="k">A2</div><div class="v">${fmt(CONSTANTS.A2, 3)}</div>
-        <div class="k">D3</div><div class="v">${fmt(CONSTANTS.D3, 0)}</div>
-        <div class="k">D4</div><div class="v">${fmt(CONSTANTS.D4, 3)}</div>
-      `;
-
-      const g = document.getElementById("globalKV");
-      g.innerHTML = `
-        <div class="k">X̄̄ (línea central)</div><div class="v">${fmt(xbarbar, 4)}</div>
-        <div class="k">R̄</div><div class="v">${fmt(rbar, 4)}</div>
-        <div class="k">LCS (UCL)</div><div class="v">${fmt(UCL, 4)}</div>
-        <div class="k">LCI (LCL)</div><div class="v">${fmt(LCL, 4)}</div>
-        <div class="k">R LCS</div><div class="v">${fmt(RUCL, 4)}</div>
-        <div class="k">R LCI</div><div class="v">${fmt(RLCL, 4)}</div>
-      `;
-    }
-
-    // -------------------------
-    // 7) INTERPRETACIÓN BÁSICA
-    // -------------------------
-    function renderInterpretation(){
-      const out = document.getElementById("interpretacion");
-
-      // Reglas básicas mínimas: puntos fuera de límites
-      const violations = perDay
-        .filter(d => (d.xbar > UCL || d.xbar < LCL))
-        .map(d => d.day);
-
-      if(violations.length === 0){
-        out.innerHTML = `
-          <b>Resultado:</b> Todas las medias diarias (X̄) caen entre <b>LCI</b> y <b>LCS</b>.
-          Con estos datos, el proceso se ve <b>bajo control estadístico</b> (sin evidencia de causa especial en el promedio).
-          <span style="opacity:.85">
-            Nota nerd: esto no prueba “calidad perfecta”; sólo indica estabilidad del promedio bajo este muestreo.
-          </span>
-        `;
-      } else {
-        out.innerHTML = `
-          <b>Alerta:</b> Hay medias diarias fuera de control en los días: <b>${violations.join(", ")}</b>.
-          Eso sugiere una <b>causa especial</b> que vale la pena investigar (material, ajuste, operador, temperatura, herramienta, etc.).
-        `;
+        const nums = parts.map(p => Number(p)).filter(n => Number.isFinite(n));
+        if(nums.length>0) groups.push(nums);
       }
+      return groups;
     }
 
-    // -------------------------
-    // 8) GRÁFICO (CANVAS) — Carta X̄
-    // -------------------------
-    function drawXbarChart(){
-      const canvas = document.getElementById("xbarChart");
-      const ctx = canvas.getContext("2d");
+    // --------------------------
+    // Validación: n constante y soportado
+    // --------------------------
+    function validateGroups(groups){
+      if(groups.length < 2){
+        return { ok:false, msg:'Necesitas al menos 2 subgrupos (líneas) para una carta de control.' };
+      }
+      const n = groups[0].length;
+      if(n < 2) return { ok:false, msg:'Cada subgrupo debe tener al menos 2 valores.' };
 
-      // Ajuste de resolución para pantallas HiDPI (retina)
-      const cssWidth = canvas.clientWidth;
-      const cssHeight = canvas.clientHeight;
+      for(let i=0;i<groups.length;i++){
+        if(groups[i].length !== n){
+          return { ok:false, msg:`Todos los subgrupos deben tener el mismo tamaño n. Línea ${i+1} tiene n=${groups[i].length}, pero la primera tiene n=${n}.` };
+        }
+      }
+      if(!CONSTANTS[n]){
+        return { ok:false, msg:`n=${n} no está soportado en esta versión (soporta 2..10). Cambia n o amplía la tabla de constantes en el código.` };
+      }
+      return { ok:true, n };
+    }
+
+    // --------------------------
+    // Señales (Básico + aproximación WE)
+    // Nota:
+    // - WE clásico usa zonas por sigma. En X̄–R, estimar sigma suele hacerse con d2.
+    // - Aquí hacemos una aproximación práctica usando los límites X̄ (que ya son ±3σ aprox del promedio).
+    //   zona A ≈ entre 2σ y 3σ ⇒ 2σ ≈ (2/3) de la distancia CL→UCL.
+    // --------------------------
+    function detectSignals(xbars, CL, UCL, LCL, mode){
+      const signals = new Array(xbars.length).fill('');
+
+      const distU = UCL - CL;
+      const distL = CL - LCL;
+
+      const zA_U = CL + (2/3)*distU; // límite interno zona A superior aprox
+      const zA_L = CL - (2/3)*distL; // límite interno zona A inferior aprox
+
+      const outside = (x) => x > UCL || x < LCL;
+      const inZoneAUpper = (x) => x >= zA_U && x <= UCL;
+      const inZoneALower = (x) => x <= zA_L && x >= LCL;
+
+      // Básico: fuera de límites
+      if(mode === 'basic'){
+        for(let i=0;i<xbars.length;i++){
+          if(outside(xbars[i])) signals[i] = 'Fuera de control (LCS/LCI)';
+        }
+        return signals;
+      }
+
+      // WE1: lo mismo, pero etiquetado como WE#1
+      if(mode === 'we1'){
+        for(let i=0;i<xbars.length;i++){
+          if(outside(xbars[i])) signals[i] = 'WE#1: punto fuera de 3σ (LCS/LCI)';
+        }
+        return signals;
+      }
+
+      // WE12: WE1 + WE2 (2 de 3 en zona A en el mismo lado)
+      // Implementación:
+      // - Ventana de 3 puntos: si al menos 2 están en zona A del mismo lado => marca esos puntos.
+      const marked = new Array(xbars.length).fill(false);
+
+      for(let i=0;i<xbars.length;i++){
+        if(outside(xbars[i])) { signals[i] = 'WE#1: fuera de 3σ (LCS/LCI)'; marked[i]=true; }
+      }
+
+      for(let i=0;i<=xbars.length-3;i++){
+        const w = [i, i+1, i+2];
+
+        const countUpperA = w.filter(idx => inZoneAUpper(xbars[idx])).length;
+        const countLowerA = w.filter(idx => inZoneALower(xbars[idx])).length;
+
+        if(countUpperA >= 2){
+          w.forEach(idx => {
+            if(inZoneAUpper(xbars[idx]) && !marked[idx]){
+              signals[idx] = 'WE#2: 2 de 3 en zona A (arriba)';
+              marked[idx]=true;
+            }
+          });
+        }
+        if(countLowerA >= 2){
+          w.forEach(idx => {
+            if(inZoneALower(xbars[idx]) && !marked[idx]){
+              signals[idx] = 'WE#2: 2 de 3 en zona A (abajo)';
+              marked[idx]=true;
+            }
+          });
+        }
+      }
+
+      return signals;
+    }
+
+    // --------------------------
+    // Canvas chart renderer (pro)
+    // --------------------------
+    function drawChart(canvas, cfg){
+      const ctx = canvas.getContext('2d');
+
+      // HiDPI
+      const cssW = canvas.clientWidth;
+      const cssH = canvas.clientHeight;
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.round(cssWidth * dpr);
-      canvas.height = Math.round(cssHeight * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
 
-      // Área de ploteo
-      const padding = { left: 56, right: 18, top: 18, bottom: 46 };
-      const W = cssWidth, H = cssHeight;
-      const plotW = W - padding.left - padding.right;
-      const plotH = H - padding.top - padding.bottom;
+      const styles = getComputedStyle(document.documentElement);
+      const COL = {
+        grid: styles.getPropertyValue('--grid').trim(),
+        data: styles.getPropertyValue('--data').trim(),
+        center: styles.getPropertyValue('--center').trim(),
+        ucl: styles.getPropertyValue('--ucl').trim(),
+        lcl: styles.getPropertyValue('--lcl').trim(),
+        text: styles.getPropertyValue('--text').trim(),
+        muted: styles.getPropertyValue('--muted').trim(),
+        bad: styles.getPropertyValue('--bad').trim(),
+      };
 
-      // Datos a graficar: X̄ por día + límites
-      const xVals = perDay.map(d => d.day);
-      const yVals = perDay.map(d => d.xbar);
+      const pad = { left: 58, right: 18, top: 18, bottom: 44 };
+      const W = cssW, H = cssH;
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
 
-      // Rango Y: incluir límites y dar margen visual elegante
-      const yMinRaw = Math.min(LCL, ...yVals);
-      const yMaxRaw = Math.max(UCL, ...yVals);
+      const xs = cfg.xs;
+      const ys = cfg.ys;
+      const CL = cfg.CL, UCL = cfg.UCL, LCL = cfg.LCL;
+      const title = cfg.title;
+      const yLabel = cfg.yLabel;
+      const decimals = cfg.decimals ?? 4;
+      const flags = cfg.flags ?? [];
+
+      // Y range include limits + data
+      const yMinRaw = Math.min(LCL, ...ys);
+      const yMaxRaw = Math.max(UCL, ...ys);
       const span = (yMaxRaw - yMinRaw) || 1;
-      const yPad = span * 0.18; // margen superior/inferior
+      const yPad = span * 0.18;
       const yMin = yMinRaw - yPad;
       const yMax = yMaxRaw + yPad;
 
-      // Escalas
-      function xScale(day){
-        const i = xVals.indexOf(day);
-        const t = (xVals.length === 1) ? 0.5 : i / (xVals.length - 1);
-        return padding.left + t * plotW;
-      }
-      function yScale(y){
-        const t = (y - yMin) / (yMax - yMin);
-        return padding.top + (1 - t) * plotH;
-      }
-
-      // Helpers de estilo
-      const styles = getComputedStyle(document.documentElement);
-      const COL = {
-        grid: styles.getPropertyValue("--grid").trim(),
-        data: styles.getPropertyValue("--accent").trim(),
-        center: styles.getPropertyValue("--center").trim(),
-        ucl: styles.getPropertyValue("--ucl").trim(),
-        lcl: styles.getPropertyValue("--lcl").trim(),
-        text: styles.getPropertyValue("--text").trim(),
-        muted: styles.getPropertyValue("--muted").trim(),
+      const xScale = (i) => {
+        const t = xs.length===1 ? 0.5 : i/(xs.length-1);
+        return pad.left + t*plotW;
+      };
+      const yScale = (y) => {
+        const t = (y - yMin)/(yMax - yMin);
+        return pad.top + (1-t)*plotH;
       };
 
       function clear(){
         ctx.clearRect(0,0,W,H);
       }
 
-      function drawGrid(){
+      // subtle background vignette
+      function vignette(){
+        const g = ctx.createRadialGradient(W*0.3,H*0.15, 10, W*0.3,H*0.15, W*0.9);
+        g.addColorStop(0, 'rgba(102,169,255,0.09)');
+        g.addColorStop(0.55, 'rgba(0,0,0,0)');
+        g.addColorStop(1, 'rgba(0,0,0,0.25)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0,0,W,H);
+      }
+
+      function grid(){
         ctx.save();
         ctx.strokeStyle = COL.grid;
         ctx.globalAlpha = 0.75;
         ctx.lineWidth = 1;
 
-        // Grid horizontal (ticks)
         const ticks = 6;
         for(let i=0;i<=ticks;i++){
-          const y = padding.top + (i/ticks)*plotH;
+          const y = pad.top + (i/ticks)*plotH;
           ctx.beginPath();
-          ctx.moveTo(padding.left, y);
-          ctx.lineTo(padding.left + plotW, y);
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left+plotW, y);
           ctx.stroke();
         }
         ctx.restore();
       }
 
-      function drawAxes(){
+      function axes(){
         ctx.save();
-        ctx.strokeStyle = "rgba(255,255,255,0.25)";
+        ctx.strokeStyle = 'rgba(255,255,255,0.24)';
         ctx.lineWidth = 1.2;
 
-        // eje Y
+        // Y
         ctx.beginPath();
-        ctx.moveTo(padding.left, padding.top);
-        ctx.lineTo(padding.left, padding.top + plotH);
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top+plotH);
         ctx.stroke();
 
-        // eje X
+        // X
         ctx.beginPath();
-        ctx.moveTo(padding.left, padding.top + plotH);
-        ctx.lineTo(padding.left + plotW, padding.top + plotH);
+        ctx.moveTo(pad.left, pad.top+plotH);
+        ctx.lineTo(pad.left+plotW, pad.top+plotH);
         ctx.stroke();
 
         ctx.restore();
       }
 
-      function drawYTicks(){
+      function yTicks(){
         ctx.save();
-        ctx.fillStyle = "rgba(233,236,246,0.85)";
-        ctx.font = "12px " + styles.getPropertyValue("--mono").trim();
-        ctx.textAlign = "right";
-        ctx.textBaseline = "middle";
+        ctx.fillStyle = 'rgba(234,240,255,0.85)';
+        ctx.font = `12px ${styles.getPropertyValue('--mono').trim() || 'monospace'}`;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
 
         const ticks = 6;
         for(let i=0;i<=ticks;i++){
-          const t = i / ticks;
-          const yVal = yMax - t*(yMax - yMin);
-          const y = padding.top + t*plotH;
+          const t = i/ticks;
+          const yVal = yMax - t*(yMax-yMin);
+          const y = pad.top + t*plotH;
 
-          // tick mark
-          ctx.strokeStyle = "rgba(255,255,255,0.20)";
+          ctx.strokeStyle = 'rgba(255,255,255,0.18)';
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(padding.left - 6, y);
-          ctx.lineTo(padding.left, y);
+          ctx.moveTo(pad.left-6, y);
+          ctx.lineTo(pad.left, y);
           ctx.stroke();
 
-          ctx.fillText(fmt(yVal, 3), padding.left - 10, y);
+          ctx.fillText(yVal.toFixed(3), pad.left-10, y);
         }
 
-        // Eje Y label
+        // label
         ctx.save();
-        ctx.translate(16, padding.top + plotH/2);
+        ctx.translate(16, pad.top+plotH/2);
         ctx.rotate(-Math.PI/2);
-        ctx.fillStyle = "rgba(233,236,246,0.8)";
-        ctx.font = "12px " + styles.getPropertyValue("--sans").trim();
-        ctx.textAlign = "center";
-        ctx.fillText("Media del diámetro (mm)", 0, 0);
+        ctx.font = `12px ${styles.getPropertyValue('--sans').trim() || 'system-ui'}`;
+        ctx.fillStyle = 'rgba(234,240,255,0.75)';
+        ctx.textAlign = 'center';
+        ctx.fillText(yLabel, 0, 0);
         ctx.restore();
 
         ctx.restore();
       }
 
-      function drawXTicks(){
+      function xTicks(){
         ctx.save();
-        ctx.fillStyle = "rgba(233,236,246,0.85)";
-        ctx.font = "12px " + styles.getPropertyValue("--mono").trim();
-        ctx.textAlign = "center";
-        ctx.textBaseline = "top";
+        ctx.fillStyle = 'rgba(234,240,255,0.85)';
+        ctx.font = `12px ${styles.getPropertyValue('--mono').trim() || 'monospace'}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
 
-        xVals.forEach(day => {
-          const x = xScale(day);
-          const y = padding.top + plotH;
+        xs.forEach((v, i) => {
+          const x = xScale(i);
+          const y = pad.top+plotH;
 
-          // tick mark
-          ctx.strokeStyle = "rgba(255,255,255,0.20)";
+          ctx.strokeStyle = 'rgba(255,255,255,0.18)';
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(x, y + 6);
+          ctx.moveTo(x,y);
+          ctx.lineTo(x,y+6);
           ctx.stroke();
 
-          ctx.fillText(String(day), x, y + 10);
+          ctx.fillText(String(v), x, y+10);
         });
 
-        // Eje X label
-        ctx.fillStyle = "rgba(233,236,246,0.8)";
-        ctx.font = "12px " + styles.getPropertyValue("--sans").trim();
-        ctx.fillText("Días", padding.left + plotW/2, H - 22);
-
         ctx.restore();
       }
 
-      function dashedLine(y, color){
+      function titleText(){
+        ctx.save();
+        ctx.fillStyle = 'rgba(234,240,255,0.92)';
+        ctx.font = `600 14px ${styles.getPropertyValue('--sans').trim() || 'system-ui'}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(title, pad.left, 10);
+        ctx.restore();
+      }
+
+      function lineAt(yVal, color, dashed){
         ctx.save();
         ctx.strokeStyle = color;
-        ctx.lineWidth = 2;
-        ctx.setLineDash([7,5]);
+        ctx.lineWidth = dashed ? 2 : 2.4;
+        if(dashed) ctx.setLineDash([7,5]);
+        else ctx.setLineDash([]);
+
         ctx.beginPath();
-        ctx.moveTo(padding.left, yScale(y));
-        ctx.lineTo(padding.left + plotW, yScale(y));
+        ctx.moveTo(pad.left, yScale(yVal));
+        ctx.lineTo(pad.left+plotW, yScale(yVal));
         ctx.stroke();
+
         ctx.restore();
       }
 
-      function solidLine(y, color){
+      function labelAt(yVal, label, color){
         ctx.save();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2.3;
-        ctx.setLineDash([]);
-        ctx.beginPath();
-        ctx.moveTo(padding.left, yScale(y));
-        ctx.lineTo(padding.left + plotW, yScale(y));
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function labelLine(y, label, color){
-        ctx.save();
-        ctx.fillStyle = color;
-        ctx.font = "12px " + styles.getPropertyValue("--mono").trim();
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-
-        const x = padding.left + plotW - 4;
-        const yy = yScale(y);
-
-        // etiqueta con fondo sutil
-        const text = `${label}: ${fmt(y, 4)}`;
-        const metrics = ctx.measureText(text);
-        const w = metrics.width + 12;
+        const text = `${label}: ${yVal.toFixed(decimals)}`;
+        ctx.font = `12px ${styles.getPropertyValue('--mono').trim() || 'monospace'}`;
+        const m = ctx.measureText(text);
+        const w = m.width + 12;
         const h = 18;
 
-        ctx.fillStyle = "rgba(0,0,0,0.35)";
-        ctx.strokeStyle = "rgba(255,255,255,0.12)";
-        ctx.lineWidth = 1;
+        const x = pad.left+plotW-4;
+        const y = yScale(yVal);
 
-        ctx.beginPath();
-        ctx.roundRect(x - w, yy - h/2, w, h, 8);
+        // bg
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 1;
+        roundRect(ctx, x-w, y-h/2, w, h, 8);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = color;
-        ctx.fillText(text, x - w + 6, yy);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x-w+6, y);
+
         ctx.restore();
       }
 
-      function drawDataSeries(){
-        // Línea conectando puntos
+      function series(){
+        // glow stroke
         ctx.save();
         ctx.strokeStyle = COL.data;
-        ctx.lineWidth = 2.6;
+        ctx.lineWidth = 2.8;
         ctx.setLineDash([]);
-        ctx.beginPath();
+        ctx.shadowColor = 'rgba(102,169,255,0.35)';
+        ctx.shadowBlur = 14;
 
-        perDay.forEach((d, idx) => {
-          const x = xScale(d.day);
-          const y = yScale(d.xbar);
-          if(idx === 0) ctx.moveTo(x,y);
+        ctx.beginPath();
+        ys.forEach((yVal, i) => {
+          const x = xScale(i);
+          const y = yScale(yVal);
+          if(i===0) ctx.moveTo(x,y);
           else ctx.lineTo(x,y);
         });
         ctx.stroke();
+        ctx.restore();
 
-        // Puntos
-        perDay.forEach(d => {
-          const x = xScale(d.day);
-          const y = yScale(d.xbar);
-
-          const outOfControl = (d.xbar > UCL || d.xbar < LCL);
+        // points + labels
+        ys.forEach((yVal, i) => {
+          const x = xScale(i);
+          const y = yScale(yVal);
+          const isFlag = !!flags[i];
 
           // halo
-          ctx.fillStyle = outOfControl ? "rgba(255,107,147,0.22)" : "rgba(122,162,255,0.22)";
+          ctx.fillStyle = isFlag ? 'rgba(255,95,134,0.20)' : 'rgba(102,169,255,0.20)';
           ctx.beginPath();
-          ctx.arc(x, y, 8, 0, Math.PI*2);
+          ctx.arc(x,y, 8, 0, Math.PI*2);
           ctx.fill();
 
-          // punto principal
-          ctx.fillStyle = COL.data;
+          // core
+          ctx.fillStyle = isFlag ? COL.bad : COL.data;
           ctx.beginPath();
-          ctx.arc(x, y, 4.8, 0, Math.PI*2);
+          ctx.arc(x,y, 4.8, 0, Math.PI*2);
           ctx.fill();
 
-          // etiqueta de valor (discreta)
-          ctx.fillStyle = "rgba(233,236,246,0.82)";
-          ctx.font = "12px " + styles.getPropertyValue("--mono").trim();
-          ctx.textAlign = "center";
-          ctx.textBaseline = "bottom";
-          ctx.fillText(fmt(d.xbar, 4), x, y - 10);
+          // value label
+          ctx.fillStyle = 'rgba(234,240,255,0.82)';
+          ctx.font = `12px ${styles.getPropertyValue('--mono').trim() || 'monospace'}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(yVal.toFixed(decimals), x, y-10);
         });
-
-        ctx.restore();
       }
 
-      function drawTitle(){
-        ctx.save();
-        ctx.fillStyle = "rgba(233,236,246,0.92)";
-        ctx.font = "600 14px " + styles.getPropertyValue("--sans").trim();
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        ctx.fillText("Carta X̄ — Medias diarias vs límites de control", padding.left, 10);
-        ctx.restore();
-      }
-
-      // Polyfill pequeño para roundRect si el navegador no lo tiene (Safari viejo, etc.)
-      if(!CanvasRenderingContext2D.prototype.roundRect){
-        CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
-          const rr = Math.min(r, w/2, h/2);
-          this.beginPath();
-          this.moveTo(x+rr, y);
-          this.arcTo(x+w, y, x+w, y+h, rr);
-          this.arcTo(x+w, y+h, x, y+h, rr);
-          this.arcTo(x, y+h, x, y, rr);
-          this.arcTo(x, y, x+w, y, rr);
-          this.closePath();
-          return this;
-        };
-      }
-
-      // ---- Dibujo final ----
       clear();
-      drawTitle();
-      drawGrid();
-      drawAxes();
-      drawYTicks();
-      drawXTicks();
+      vignette();
+      titleText();
+      grid();
+      axes();
+      yTicks();
+      xTicks();
 
-      // Líneas de control
-      solidLine(xbarbar, COL.center);
-      dashedLine(UCL, COL.ucl);
-      dashedLine(LCL, COL.lcl);
+      // Control lines
+      lineAt(CL, COL.center, false);
+      lineAt(UCL, COL.ucl, true);
+      lineAt(LCL, COL.lcl, true);
 
-      labelLine(UCL, "LCS", COL.ucl);
-      labelLine(xbarbar, "LC", COL.center);
-      labelLine(LCL, "LCI", COL.lcl);
+      labelAt(UCL, 'LCS', COL.ucl);
+      labelAt(CL,  'LC',  COL.center);
+      labelAt(LCL, 'LCI', COL.lcl);
 
-      // Datos
-      drawDataSeries();
+      series();
     }
 
-    // -------------------------
-    // 9) BOOTSTRAP: INICIALIZACIÓN
-    // -------------------------
-    function init(){
-      renderTable();
-      renderKVs();
-      renderInterpretation();
-      drawXbarChart();
+    function roundRect(ctx, x, y, w, h, r){
+      const rr = Math.min(r, w/2, h/2);
+      ctx.beginPath();
+      ctx.moveTo(x+rr, y);
+      ctx.arcTo(x+w, y, x+w, y+h, rr);
+      ctx.arcTo(x+w, y+h, x, y+h, rr);
+      ctx.arcTo(x, y+h, x, y, rr);
+      ctx.arcTo(x, y, x+w, y, rr);
+      ctx.closePath();
     }
 
-    // Redibuja en resize para mantener nitidez y escalas
-    let resizeTimer = null;
-    window.addEventListener("resize", () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(drawXbarChart, 120);
+    // --------------------------
+    // Export PNG
+    // --------------------------
+    function exportCanvasPNG(canvas, filename){
+      // Asegura que el canvas ya está renderizado en alta resolución
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    // --------------------------
+    // Motor principal
+    // --------------------------
+    function computeAndRender(){
+      const decimals = clampInt(Number(el.decimals.value), 2, 6);
+      el.decimals.value = String(decimals);
+
+      const groups = parseInput(el.input.value);
+
+      // UI hint (n aproximado)
+      const firstN = groups[0]?.length ?? '—';
+      el.dataHint.textContent = `n: ${firstN}`;
+
+      const v = validateGroups(groups);
+      if(!v.ok){
+        setStatus('bad','Datos inválidos', v.msg);
+        clearOutputs();
+        return;
+      }
+
+      const n = v.n;
+      const {A2, D3, D4} = CONSTANTS[n];
+      el.constUsed.textContent = `A2=${A2} • D3=${D3} • D4=${D4}`;
+
+      // Per subgroup stats
+      const rows = groups.map((vals, idx) => {
+        const xbar = mean(vals);
+        const r = max(vals) - min(vals);
+        return { idx: idx+1, vals, xbar, r };
+      });
+
+      const xbarbar = mean(rows.map(r=>r.xbar));
+      const rbar = mean(rows.map(r=>r.r));
+
+      // Limits
+      const UCLx = xbarbar + A2*rbar;
+      const LCLx = xbarbar - A2*rbar;
+
+      const UCLr = D4*rbar;
+      const LCLr = D3*rbar;
+
+      // Signals on Xbar (primary)
+      const signalMode = el.ruleMode.value;
+      const xSignals = detectSignals(rows.map(r=>r.xbar), xbarbar, UCLx, LCLx, signalMode);
+
+      // For R chart: basic outside only (practical)
+      const rSignals = rows.map(r => (r.r > UCLr || r.r < LCLr) ? 'Fuera de control (R)' : '');
+
+      // Overall diagnosis
+      const xOut = xSignals.filter(s=>s).length;
+      const rOut = rSignals.filter(s=>s).length;
+
+      const overall = (xOut===0 && rOut===0) ? 'good' : (xOut>0 ? 'bad' : 'warn');
+
+      if(overall==='good'){
+        setStatus('good','Proceso estable (según estas reglas)', `Sin señales en X̄ ni en R. (n=${n}, subgrupos=${rows.length})`);
+      }else if(overall==='warn'){
+        setStatus('warn','Atención: variabilidad fuera de control', `Hay señales en la carta R (${rOut}). Revisa dispersión del proceso.`);
+      }else{
+        setStatus('bad','Alerta: causa especial probable', `Señales en X̄ (${xOut})${rOut?` y en R (${rOut})`:''}. Investiga condiciones del proceso.`);
+      }
+
+      // Render KVs
+      el.kvConst.innerHTML = `
+        <div class="k">n</div><div class="v">${n}</div>
+        <div class="k">A2</div><div class="v">${fmt(A2,3)}</div>
+        <div class="k">D3</div><div class="v">${fmt(D3,3)}</div>
+        <div class="k">D4</div><div class="v">${fmt(D4,3)}</div>
+      `;
+
+      el.kvX.innerHTML = `
+        <div class="k">X̄̄ (LC)</div><div class="v">${fmt(xbarbar,decimals)}</div>
+        <div class="k">R̄</div><div class="v">${fmt(rbar,decimals)}</div>
+        <div class="k">LCS</div><div class="v">${fmt(UCLx,decimals)}</div>
+        <div class="k">LCI</div><div class="v">${fmt(LCLx,decimals)}</div>
+      `;
+
+      el.kvR.innerHTML = `
+        <div class="k">R̄ (LC)</div><div class="v">${fmt(rbar,decimals)}</div>
+        <div class="k">LCS</div><div class="v">${fmt(UCLr,decimals)}</div>
+        <div class="k">LCI</div><div class="v">${fmt(LCLr,decimals)}</div>
+        <div class="k">Nota</div><div class="v">${(D3===0)?'LCI=0 típico para n≤6':'LCI>0'}</div>
+      `;
+
+      el.kvDiag.innerHTML = `
+        <div class="k">Subgrupos</div><div class="v">${rows.length}</div>
+        <div class="k">Señales X̄</div><div class="v">${xOut}</div>
+        <div class="k">Señales R</div><div class="v">${rOut}</div>
+        <div class="k">Modo</div><div class="v">${signalMode.toUpperCase()}</div>
+      `;
+
+      // Formula box
+      el.formulaBox.textContent =
+        `X̄̄ = promedio(X̄ᵢ),  R̄ = promedio(Rᵢ)\n` +
+        `LCSₓ = X̄̄ + A2·R̄,  LCIₓ = X̄̄ − A2·R̄\n` +
+        `LCSᵣ = D4·R̄,      LCIᵣ = D3·R̄`;
+
+      // Render table
+      renderRowsTable(rows, xSignals, rSignals, {UCLx, LCLx, UCLr, LCLr, decimals});
+
+      // Show/hide charts based on mode
+      const mode = el.chartMode.value;
+      el.boxX.style.display = (mode==='xbar_r' || mode==='xbar_only') ? '' : 'none';
+      el.boxR.style.display = (mode==='xbar_r' || mode==='r_only') ? '' : 'none';
+
+      // Chart metadata
+      el.xMeta.textContent = `n=${n} • k=${rows.length} • X̄̄=${fmt(xbarbar,decimals)}`;
+      el.rMeta.textContent = `n=${n} • k=${rows.length} • R̄=${fmt(rbar,decimals)}`;
+
+      // Render charts
+      const xs = rows.map(r=>r.idx);
+
+      // X chart
+      if(el.boxX.style.display !== 'none'){
+        const flagsX = xSignals.map(s=>!!s);
+        drawChart(el.chartX, {
+          xs,
+          ys: rows.map(r=>r.xbar),
+          CL: xbarbar,
+          UCL: UCLx,
+          LCL: LCLx,
+          title: 'Carta X̄ — Medias por subgrupo',
+          yLabel: 'Media (X̄)',
+          decimals,
+          flags: flagsX
+        });
+      }
+
+      // R chart
+      if(el.boxR.style.display !== 'none'){
+        const flagsR = rSignals.map(s=>!!s);
+        drawChart(el.chartR, {
+          xs,
+          ys: rows.map(r=>r.r),
+          CL: rbar,
+          UCL: UCLr,
+          LCL: LCLr,
+          title: 'Carta R — Rangos por subgrupo',
+          yLabel: 'Rango (R)',
+          decimals,
+          flags: flagsR
+        });
+      }
+    }
+
+    function renderRowsTable(rows, xSignals, rSignals, meta){
+      el.resultsBody.innerHTML = '';
+
+      rows.forEach((r, i) => {
+        const tr = document.createElement('tr');
+
+        const signal = xSignals[i] || rSignals[i] || '';
+        const out = !!signal;
+
+        const tdIdx = document.createElement('td');
+        tdIdx.className = 'mono';
+        tdIdx.textContent = String(r.idx);
+
+        const tdVals = document.createElement('td');
+        const chips = document.createElement('div');
+        chips.className = 'chips';
+        r.vals.forEach(v => {
+          const c = document.createElement('span');
+          c.className = 'chip';
+          c.textContent = String(v);
+          chips.appendChild(c);
+        });
+        tdVals.appendChild(chips);
+
+        const tdX = document.createElement('td');
+        tdX.className = 'mono';
+        tdX.textContent = fmt(r.xbar, meta.decimals);
+
+        const tdR = document.createElement('td');
+        tdR.className = 'mono';
+        tdR.textContent = fmt(r.r, meta.decimals);
+
+        const tdS = document.createElement('td');
+        tdS.className = out ? 'mono' : '';
+        tdS.textContent = signal ? signal : '—';
+        if(out){
+          tdS.style.color = 'rgba(255,95,134,0.95)';
+          tdS.style.fontWeight = '650';
+        }else{
+          tdS.style.color = 'rgba(168,179,218,0.9)';
+        }
+
+        tr.appendChild(tdIdx);
+        tr.appendChild(tdVals);
+        tr.appendChild(tdX);
+        tr.appendChild(tdR);
+        tr.appendChild(tdS);
+
+        el.resultsBody.appendChild(tr);
+      });
+    }
+
+    function clearOutputs(){
+      el.kvConst.innerHTML = '';
+      el.kvX.innerHTML = '';
+      el.kvR.innerHTML = '';
+      el.kvDiag.innerHTML = '';
+      el.constUsed.textContent = 'A2/D3/D4';
+      el.formulaBox.textContent = '';
+      el.resultsBody.innerHTML = '';
+      el.xMeta.textContent = '—';
+      el.rMeta.textContent = '—';
+
+      // clear canvases
+      [el.chartX, el.chartR].forEach(c => {
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0,0,c.width,c.height);
+      });
+    }
+
+    function clampInt(v, min, max){
+      v = Math.round(v);
+      if(!Number.isFinite(v)) v = min;
+      return Math.max(min, Math.min(max, v));
+    }
+
+    // --------------------------
+    // Dataset helpers
+    // --------------------------
+    function loadExample(){
+      // Ejemplo del usuario (n=5, 4 días)
+      el.input.value =
+`10.1, 10.0, 10.2, 9.9, 10.1
+10.2, 10.1, 9.8, 10.0, 10.1
+10.0, 9.9, 10.1, 10.2, 10.0
+9.8, 10.1, 10.0, 10.2, 9.9`;
+      setStatus('good','Ejemplo cargado','Presiona “Calcular” para ver X̄ y R.');
+      el.dataHint.textContent = 'n: 5';
+    }
+
+    function randomDemo(){
+      // Genera k subgrupos de tamaño n con una media y ruido controlado.
+      // (Útil para mostrar la herramienta, no para data real.)
+      const n = 5;
+      const k = 12;
+
+      const base = 10.00;
+      const within = 0.06;  // variación intragrupo
+      const drift = 0.02;   // tendencia lenta
+
+      const lines = [];
+      for(let i=0;i<k;i++){
+        const center = base + (i - k/2) * (drift / k);
+        const vals = [];
+        for(let j=0;j<n;j++){
+          const noise = (Math.random()*2-1) * within;
+          vals.push((center + noise).toFixed(2));
+        }
+        lines.push(vals.join(', '));
+      }
+      el.input.value = lines.join('\n');
+      setStatus('good','Demo aleatorio generado','Ahora “Calcular” y juega con reglas/decimales.');
+      el.dataHint.textContent = `n: ${n}`;
+    }
+
+    function saveLocal(){
+      const payload = {
+        input: el.input.value,
+        chartMode: el.chartMode.value,
+        ruleMode: el.ruleMode.value,
+        decimals: el.decimals.value
+      };
+      localStorage.setItem('spc_pro_state', JSON.stringify(payload));
+      setStatus('good','Guardado','Dataset guardado en tu navegador (localStorage).');
+    }
+
+    function loadLocalIfAny(){
+      const raw = localStorage.getItem('spc_pro_state');
+      if(!raw) return false;
+      try{
+        const s = JSON.parse(raw);
+        if(typeof s.input === 'string') el.input.value = s.input;
+        if(s.chartMode) el.chartMode.value = s.chartMode;
+        if(s.ruleMode) el.ruleMode.value = s.ruleMode;
+        if(s.decimals) el.decimals.value = s.decimals;
+        setStatus('good','Restaurado','Cargué tu último dataset guardado.');
+        // hint
+        const groups = parseInput(el.input.value);
+        el.dataHint.textContent = `n: ${groups[0]?.length ?? '—'}`;
+        return true;
+      }catch{
+        return false;
+      }
+    }
+
+    function resetLocal(){
+      localStorage.removeItem('spc_pro_state');
+      el.input.value = '';
+      clearOutputs();
+      setStatus('warn','Reset','Borré el dataset guardado. Pega datos nuevos o carga ejemplo.');
+      el.dataHint.textContent = 'n: auto';
+    }
+
+    // --------------------------
+    // Eventos
+    // --------------------------
+    el.btnCompute.addEventListener('click', computeAndRender);
+    el.btnLoadExample.addEventListener('click', () => { loadExample(); });
+    el.btnRandom.addEventListener('click', () => { randomDemo(); });
+    el.btnSave.addEventListener('click', saveLocal);
+    el.btnReset.addEventListener('click', resetLocal);
+
+    el.btnExportX.addEventListener('click', () => exportCanvasPNG(el.chartX, 'carta_xbar.png'));
+    el.btnExportR.addEventListener('click', () => exportCanvasPNG(el.chartR, 'carta_r.png'));
+
+    // Auto-hint n while typing (lightweight)
+    let hintTimer = null;
+    el.input.addEventListener('input', () => {
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => {
+        const groups = parseInput(el.input.value);
+        el.dataHint.textContent = `n: ${groups[0]?.length ?? '—'}`;
+      }, 120);
     });
 
-    init();
+    // Redraw charts on resize (if already computed)
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        // Si hay resultados en tabla, recalcula para redibujar en nueva resolución
+        if(el.resultsBody.children.length > 0) computeAndRender();
+      }, 160);
+    });
+
+    // --------------------------
+    // Init
+    // --------------------------
+    (function init(){
+      // Carga state si existe; si no, carga ejemplo default para que “entre y se quede”.
+      const restored = loadLocalIfAny();
+      if(!restored){
+        loadExample();
+        // auto compute al inicio para wow-factor
+        computeAndRender();
+      }else{
+        // si restauró, calcula para que se vea vivo
+        computeAndRender();
+      }
+    })();
   </script>
 </body>
 </html>
