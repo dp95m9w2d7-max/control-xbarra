@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>control_xbarra.html — Carta de Control X̄ (X-barra) y R</title>
+  <style>
+    /* =========================
+       ESTILOS (PRESENTACIÓN)
+       ========================= */
+    :root{
+      --bg:#0b1020;
+      --card:#121a33;
+      --card2:#0f1730;
+      --text:#e9ecf6;
+      --muted:#b9c0da;
+      --grid:#283055;
+
+      --accent:#7aa2ff; /* datos */
+      --center:#a6ffcb; /* LC */
+      --ucl:#ffb86b;    /* LCS */
+      --lcl:#ff6b93;    /* LCI */
+      --tableBorder:#273055;
+
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    html, body{
+      background: radial-gradient(1200px 700px at 20% 15%, #1a2350 0%, var(--bg) 55%) fixed;
+      color: var(--text);
+      font-family: var(--sans);
+      margin: 0;
+      padding: 0;
+    }
+
+    .wrap{
+      max-width: 1100px;
+      margin: 36px auto;
+      padding: 0 18px 42px;
+    }
+
+    header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    h1{
+      font-size: 22px;
+      margin: 0 0 6px;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle{
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.35;
+      max-width: 70ch;
+      font-size: 14px;
+    }
+
+    .pill{
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #d6dbf7;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      padding: 8px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      height: fit-content;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      align-items:start;
+    }
+
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 16px;
+      padding: 16px 16px 14px;
+      box-shadow:
+        0 18px 40px rgba(0,0,0,0.35),
+        inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .card h2{
+      margin: 0 0 10px;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+    }
+
+    .card p, .card li{
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .card ul{
+      margin: 10px 0 0 18px;
+      padding: 0;
+    }
+
+    .split{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 560px){
+      .split{ grid-template-columns: 1fr; }
+    }
+
+    .mini{
+      background: rgba(0,0,0,0.18);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .mini h3{
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: #dfe5ff;
+      letter-spacing: 0.2px;
+    }
+
+    .kv{
+      display:grid;
+      grid-template-columns: 160px 1fr;
+      gap: 6px 10px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+
+    .kv .k{
+      color: #cfd6f7;
+      opacity: 0.9;
+      white-space: nowrap;
+    }
+    .kv .v{
+      color: #ffffff;
+      overflow-wrap: anywhere;
+    }
+
+    table{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      overflow:hidden;
+      border-radius: 12px;
+      border: 1px solid var(--tableBorder);
+      background: rgba(0,0,0,0.14);
+    }
+
+    th, td{
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--tableBorder);
+      vertical-align: top;
+    }
+
+    th{
+      text-align: left;
+      font-size: 12px;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+      color: #dbe1ff;
+      background: rgba(122,162,255,0.10);
+    }
+
+    tr:last-child td{ border-bottom: none; }
+
+    .mono{
+      font-family: var(--mono);
+    }
+
+    .values{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 6px;
+    }
+    .chip{
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      color: #e9ecf6;
+    }
+
+    .chartWrap{
+      padding: 10px;
+      background: rgba(0,0,0,0.18);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+    }
+
+    canvas{
+      width: 100%;
+      height: 380px; /* responsivo: CSS define tamaño visual; JS ajusta resolución */
+      display:block;
+      border-radius: 12px;
+      background: rgba(10,14,30,0.65);
+    }
+
+    .legend{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 10px 14px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      align-items:center;
+    }
+
+    .legendItem{
+      display:flex;
+      align-items:center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .swatch{
+      width: 14px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--grid);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .footerNote{
+      margin-top: 12px;
+      color: rgba(233,236,246,0.65);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Carta de Control X̄ (X-barra) y R — Cálculo paso a paso (n = 5)</h1>
+        <p class="subtitle">
+          Archivo 100% offline (HTML + CSS + JavaScript puro). Calcula medias diarias, rangos, X̄̄, R̄ y límites de control, y
+          dibuja una carta X̄ profesional en Canvas.
+        </p>
+      </div>
+      <div class="pill">control_xbarra.html</div>
+    </header>
+
+    <div class="grid">
+      <!-- =========================
+           COLUMNA IZQUIERDA: TABLA + GRÁFICA
+           ========================= -->
+      <section class="card">
+        <h2>1) Datos, medias (X̄) y rangos (R) por día</h2>
+
+        <table id="tablaResultados" aria-label="Tabla de resultados Xbarra y R">
+          <thead>
+            <tr>
+              <th style="width: 70px;">Día</th>
+              <th>Valores (mm)</th>
+              <th style="width: 110px;">Media X̄</th>
+              <th style="width: 110px;">Rango R</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- JS inserta filas -->
+          </tbody>
+        </table>
+
+        <div style="height:14px"></div>
+
+        <h2>2) Carta de Control X̄</h2>
+        <div class="chartWrap">
+          <canvas id="xbarChart" aria-label="Carta de Control Xbarra"></canvas>
+          <div class="legend" aria-label="Leyenda">
+            <div class="legendItem"><span class="swatch" style="background: var(--accent);"></span>Datos (X̄ por día)</div>
+            <div class="legendItem"><span class="swatch" style="background: var(--center);"></span>Línea central (X̄̄)</div>
+            <div class="legendItem"><span class="swatch" style="background: var(--ucl);"></span>LCS</div>
+            <div class="legendItem"><span class="swatch" style="background: var(--lcl);"></span>LCI</div>
+          </div>
+
+          <div class="footerNote" id="interpretacion">
+            <!-- JS inserta interpretación -->
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================
+           COLUMNA DERECHA: EXPLICACIÓN + PASOS
+           ========================= -->
+      <aside class="card">
+        <h2>¿Qué es una carta X̄ y qué significan los límites?</h2>
+        <p>
+          Una <b>carta de control X̄ (X-barra)</b> es una herramienta de Control Estadístico de Procesos (SPC) que monitorea
+          la <b>tendencia del promedio</b> de una característica (aquí: diámetro en mm) en subgrupos de tamaño <span class="mono">n</span>.
+          En vez de graficar cada medición individual, graficamos la <b>media de cada subgrupo</b> (cada día).
+        </p>
+        <p>
+          Los <b>límites de control</b> (LCS y LCI) no son tolerancias de ingeniería: son fronteras estadísticas para detectar
+          <b>causas especiales</b> (algo “raro” fuera del comportamiento natural del proceso).
+          La <b>línea central</b> es <b>X̄̄</b>, el promedio de las medias.
+        </p>
+
+        <div class="split" style="margin-top: 12px;">
+          <div class="mini">
+            <h3>Constantes para X̄-R (n = 5)</h3>
+            <div class="kv" id="constantesKV">
+              <!-- JS llena -->
+            </div>
+          </div>
+          <div class="mini">
+            <h3>Resultados globales</h3>
+            <div class="kv" id="globalKV">
+              <!-- JS llena -->
+            </div>
+          </div>
+        </div>
+
+        <div class="mini" style="margin-top: 12px;">
+          <h3>Cálculo paso a paso (resumen)</h3>
+          <ol style="margin: 8px 0 0 18px; color: var(--muted); line-height: 1.55;">
+            <li>
+              Para cada día:
+              <span class="mono">X̄ = (x₁ + x₂ + x₃ + x₄ + x₅) / 5</span>
+              y <span class="mono">R = max(x) − min(x)</span>.
+            </li>
+            <li>
+              Con las 4 medias diarias:
+              <span class="mono">X̄̄ = (X̄₁ + X̄₂ + X̄₃ + X̄₄) / 4</span>.
+            </li>
+            <li>
+              Con los 4 rangos diarios:
+              <span class="mono">R̄ = (R₁ + R₂ + R₃ + R₄) / 4</span>.
+            </li>
+            <li>
+              Límites de control para X̄:
+              <span class="mono">LCS = X̄̄ + A2·R̄</span> y
+              <span class="mono">LCI = X̄̄ − A2·R̄</span>.
+            </li>
+          </ol>
+        </div>
+
+        <div class="mini" style="margin-top: 12px;">
+          <h3>Interpretación básica</h3>
+          <p style="margin: 8px 0 0;">
+            Si un punto (una media diaria) cae <b>fuera</b> de LCS/LCI, hay evidencia de causa especial. Si todos caen dentro,
+            el proceso luce <b>estable</b> (ojo: estable no significa “capaz” respecto a tolerancias; eso es otro análisis).
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /* =========================
+       LÓGICA (JAVASCRIPT)
+       - Sin frameworks
+       - Fácil de modificar: cambia "DATA" o "n" y se recalcula todo
+       ========================= */
+
+    // -------------------------
+    // 1) DATOS DE ENTRADA
+    // -------------------------
+    const DATA = [
+      { day: 1, values: [10.1, 10.0, 10.2,  9.9, 10.1] },
+      { day: 2, values: [10.2, 10.1,  9.8, 10.0, 10.1] },
+      { day: 3, values: [10.0,  9.9, 10.1, 10.2, 10.0] },
+      { day: 4, values: [ 9.8, 10.1, 10.0, 10.2,  9.9] },
+    ];
+
+    // Tamaño de subgrupo (n). Aquí: 5.
+    const n = 5;
+
+    // -------------------------
+    // 2) CONSTANTES X̄-R PARA n=5 (reales)
+    // -------------------------
+    const CONSTANTS = {
+      A2: 0.577,
+      D3: 0.0,
+      D4: 2.114
+    };
+
+    // -------------------------
+    // 3) UTILIDADES NUMÉRICAS
+    // -------------------------
+    function mean(arr){
+      const s = arr.reduce((a,b)=>a+b,0);
+      return s / arr.length;
+    }
+
+    function min(arr){ return Math.min(...arr); }
+    function max(arr){ return Math.max(...arr); }
+
+    // Formateo profesional: fijo a 4 decimales cuando es “estadístico”
+    // y a 2-3 cuando es “medición”; aquí usamos 4 para medias/límites.
+    function fmt(x, decimals=4){
+      return Number.isFinite(x) ? x.toFixed(decimals) : "—";
+    }
+
+    // -------------------------
+    // 4) CÁLCULO PASO A PASO
+    // -------------------------
+    // Por día: X̄ y R
+    const perDay = DATA.map(d => {
+      const xbar = mean(d.values);
+      const r = max(d.values) - min(d.values);
+      return { day: d.day, values: d.values.slice(), xbar, r };
+    });
+
+    // X̄̄ y R̄
+    const xbarbar = mean(perDay.map(d => d.xbar));
+    const rbar = mean(perDay.map(d => d.r));
+
+    // Límites de control para X̄
+    const UCL = xbarbar + (CONSTANTS.A2 * rbar); // LCS
+    const LCL = xbarbar - (CONSTANTS.A2 * rbar); // LCI
+
+    // (Opcional, para completar el combo X̄-R) Límites para la carta R:
+    const RUCL = CONSTANTS.D4 * rbar;
+    const RLCL = CONSTANTS.D3 * rbar;
+
+    // -------------------------
+    // 5) RENDER: TABLA
+    // -------------------------
+    function renderTable(){
+      const tbody = document.querySelector("#tablaResultados tbody");
+      tbody.innerHTML = "";
+
+      perDay.forEach(row => {
+        const tr = document.createElement("tr");
+
+        const tdDay = document.createElement("td");
+        tdDay.className = "mono";
+        tdDay.textContent = row.day;
+
+        const tdVals = document.createElement("td");
+        const valuesWrap = document.createElement("div");
+        valuesWrap.className = "values";
+        row.values.forEach(v => {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          chip.textContent = v.toFixed(1);
+          valuesWrap.appendChild(chip);
+        });
+        tdVals.appendChild(valuesWrap);
+
+        const tdMean = document.createElement("td");
+        tdMean.className = "mono";
+        tdMean.textContent = fmt(row.xbar, 4);
+
+        const tdR = document.createElement("td");
+        tdR.className = "mono";
+        tdR.textContent = fmt(row.r, 4);
+
+        tr.appendChild(tdDay);
+        tr.appendChild(tdVals);
+        tr.appendChild(tdMean);
+        tr.appendChild(tdR);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // -------------------------
+    // 6) RENDER: KPIs / CONSTANTES
+    // -------------------------
+    function renderKVs(){
+      const c = document.getElementById("constantesKV");
+      c.innerHTML = `
+        <div class="k">n</div><div class="v">${n}</div>
+        <div class="k">A2</div><div class="v">${fmt(CONSTANTS.A2, 3)}</div>
+        <div class="k">D3</div><div class="v">${fmt(CONSTANTS.D3, 0)}</div>
+        <div class="k">D4</div><div class="v">${fmt(CONSTANTS.D4, 3)}</div>
+      `;
+
+      const g = document.getElementById("globalKV");
+      g.innerHTML = `
+        <div class="k">X̄̄ (línea central)</div><div class="v">${fmt(xbarbar, 4)}</div>
+        <div class="k">R̄</div><div class="v">${fmt(rbar, 4)}</div>
+        <div class="k">LCS (UCL)</div><div class="v">${fmt(UCL, 4)}</div>
+        <div class="k">LCI (LCL)</div><div class="v">${fmt(LCL, 4)}</div>
+        <div class="k">R LCS</div><div class="v">${fmt(RUCL, 4)}</div>
+        <div class="k">R LCI</div><div class="v">${fmt(RLCL, 4)}</div>
+      `;
+    }
+
+    // -------------------------
+    // 7) INTERPRETACIÓN BÁSICA
+    // -------------------------
+    function renderInterpretation(){
+      const out = document.getElementById("interpretacion");
+
+      // Reglas básicas mínimas: puntos fuera de límites
+      const violations = perDay
+        .filter(d => (d.xbar > UCL || d.xbar < LCL))
+        .map(d => d.day);
+
+      if(violations.length === 0){
+        out.innerHTML = `
+          <b>Resultado:</b> Todas las medias diarias (X̄) caen entre <b>LCI</b> y <b>LCS</b>.
+          Con estos datos, el proceso se ve <b>bajo control estadístico</b> (sin evidencia de causa especial en el promedio).
+          <span style="opacity:.85">
+            Nota nerd: esto no prueba “calidad perfecta”; sólo indica estabilidad del promedio bajo este muestreo.
+          </span>
+        `;
+      } else {
+        out.innerHTML = `
+          <b>Alerta:</b> Hay medias diarias fuera de control en los días: <b>${violations.join(", ")}</b>.
+          Eso sugiere una <b>causa especial</b> que vale la pena investigar (material, ajuste, operador, temperatura, herramienta, etc.).
+        `;
+      }
+    }
+
+    // -------------------------
+    // 8) GRÁFICO (CANVAS) — Carta X̄
+    // -------------------------
+    function drawXbarChart(){
+      const canvas = document.getElementById("xbarChart");
+      const ctx = canvas.getContext("2d");
+
+      // Ajuste de resolución para pantallas HiDPI (retina)
+      const cssWidth = canvas.clientWidth;
+      const cssHeight = canvas.clientHeight;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(cssWidth * dpr);
+      canvas.height = Math.round(cssHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Área de ploteo
+      const padding = { left: 56, right: 18, top: 18, bottom: 46 };
+      const W = cssWidth, H = cssHeight;
+      const plotW = W - padding.left - padding.right;
+      const plotH = H - padding.top - padding.bottom;
+
+      // Datos a graficar: X̄ por día + límites
+      const xVals = perDay.map(d => d.day);
+      const yVals = perDay.map(d => d.xbar);
+
+      // Rango Y: incluir límites y dar margen visual elegante
+      const yMinRaw = Math.min(LCL, ...yVals);
+      const yMaxRaw = Math.max(UCL, ...yVals);
+      const span = (yMaxRaw - yMinRaw) || 1;
+      const yPad = span * 0.18; // margen superior/inferior
+      const yMin = yMinRaw - yPad;
+      const yMax = yMaxRaw + yPad;
+
+      // Escalas
+      function xScale(day){
+        const i = xVals.indexOf(day);
+        const t = (xVals.length === 1) ? 0.5 : i / (xVals.length - 1);
+        return padding.left + t * plotW;
+      }
+      function yScale(y){
+        const t = (y - yMin) / (yMax - yMin);
+        return padding.top + (1 - t) * plotH;
+      }
+
+      // Helpers de estilo
+      const styles = getComputedStyle(document.documentElement);
+      const COL = {
+        grid: styles.getPropertyValue("--grid").trim(),
+        data: styles.getPropertyValue("--accent").trim(),
+        center: styles.getPropertyValue("--center").trim(),
+        ucl: styles.getPropertyValue("--ucl").trim(),
+        lcl: styles.getPropertyValue("--lcl").trim(),
+        text: styles.getPropertyValue("--text").trim(),
+        muted: styles.getPropertyValue("--muted").trim(),
+      };
+
+      function clear(){
+        ctx.clearRect(0,0,W,H);
+      }
+
+      function drawGrid(){
+        ctx.save();
+        ctx.strokeStyle = COL.grid;
+        ctx.globalAlpha = 0.75;
+        ctx.lineWidth = 1;
+
+        // Grid horizontal (ticks)
+        const ticks = 6;
+        for(let i=0;i<=ticks;i++){
+          const y = padding.top + (i/ticks)*plotH;
+          ctx.beginPath();
+          ctx.moveTo(padding.left, y);
+          ctx.lineTo(padding.left + plotW, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawAxes(){
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.25)";
+        ctx.lineWidth = 1.2;
+
+        // eje Y
+        ctx.beginPath();
+        ctx.moveTo(padding.left, padding.top);
+        ctx.lineTo(padding.left, padding.top + plotH);
+        ctx.stroke();
+
+        // eje X
+        ctx.beginPath();
+        ctx.moveTo(padding.left, padding.top + plotH);
+        ctx.lineTo(padding.left + plotW, padding.top + plotH);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawYTicks(){
+        ctx.save();
+        ctx.fillStyle = "rgba(233,236,246,0.85)";
+        ctx.font = "12px " + styles.getPropertyValue("--mono").trim();
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+
+        const ticks = 6;
+        for(let i=0;i<=ticks;i++){
+          const t = i / ticks;
+          const yVal = yMax - t*(yMax - yMin);
+          const y = padding.top + t*plotH;
+
+          // tick mark
+          ctx.strokeStyle = "rgba(255,255,255,0.20)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padding.left - 6, y);
+          ctx.lineTo(padding.left, y);
+          ctx.stroke();
+
+          ctx.fillText(fmt(yVal, 3), padding.left - 10, y);
+        }
+
+        // Eje Y label
+        ctx.save();
+        ctx.translate(16, padding.top + plotH/2);
+        ctx.rotate(-Math.PI/2);
+        ctx.fillStyle = "rgba(233,236,246,0.8)";
+        ctx.font = "12px " + styles.getPropertyValue("--sans").trim();
+        ctx.textAlign = "center";
+        ctx.fillText("Media del diámetro (mm)", 0, 0);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawXTicks(){
+        ctx.save();
+        ctx.fillStyle = "rgba(233,236,246,0.85)";
+        ctx.font = "12px " + styles.getPropertyValue("--mono").trim();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+
+        xVals.forEach(day => {
+          const x = xScale(day);
+          const y = padding.top + plotH;
+
+          // tick mark
+          ctx.strokeStyle = "rgba(255,255,255,0.20)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y + 6);
+          ctx.stroke();
+
+          ctx.fillText(String(day), x, y + 10);
+        });
+
+        // Eje X label
+        ctx.fillStyle = "rgba(233,236,246,0.8)";
+        ctx.font = "12px " + styles.getPropertyValue("--sans").trim();
+        ctx.fillText("Días", padding.left + plotW/2, H - 22);
+
+        ctx.restore();
+      }
+
+      function dashedLine(y, color){
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7,5]);
+        ctx.beginPath();
+        ctx.moveTo(padding.left, yScale(y));
+        ctx.lineTo(padding.left + plotW, yScale(y));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function solidLine(y, color){
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.3;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(padding.left, yScale(y));
+        ctx.lineTo(padding.left + plotW, yScale(y));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function labelLine(y, label, color){
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.font = "12px " + styles.getPropertyValue("--mono").trim();
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+
+        const x = padding.left + plotW - 4;
+        const yy = yScale(y);
+
+        // etiqueta con fondo sutil
+        const text = `${label}: ${fmt(y, 4)}`;
+        const metrics = ctx.measureText(text);
+        const w = metrics.width + 12;
+        const h = 18;
+
+        ctx.fillStyle = "rgba(0,0,0,0.35)";
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.lineWidth = 1;
+
+        ctx.beginPath();
+        ctx.roundRect(x - w, yy - h/2, w, h, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.fillText(text, x - w + 6, yy);
+        ctx.restore();
+      }
+
+      function drawDataSeries(){
+        // Línea conectando puntos
+        ctx.save();
+        ctx.strokeStyle = COL.data;
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+
+        perDay.forEach((d, idx) => {
+          const x = xScale(d.day);
+          const y = yScale(d.xbar);
+          if(idx === 0) ctx.moveTo(x,y);
+          else ctx.lineTo(x,y);
+        });
+        ctx.stroke();
+
+        // Puntos
+        perDay.forEach(d => {
+          const x = xScale(d.day);
+          const y = yScale(d.xbar);
+
+          const outOfControl = (d.xbar > UCL || d.xbar < LCL);
+
+          // halo
+          ctx.fillStyle = outOfControl ? "rgba(255,107,147,0.22)" : "rgba(122,162,255,0.22)";
+          ctx.beginPath();
+          ctx.arc(x, y, 8, 0, Math.PI*2);
+          ctx.fill();
+
+          // punto principal
+          ctx.fillStyle = COL.data;
+          ctx.beginPath();
+          ctx.arc(x, y, 4.8, 0, Math.PI*2);
+          ctx.fill();
+
+          // etiqueta de valor (discreta)
+          ctx.fillStyle = "rgba(233,236,246,0.82)";
+          ctx.font = "12px " + styles.getPropertyValue("--mono").trim();
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(fmt(d.xbar, 4), x, y - 10);
+        });
+
+        ctx.restore();
+      }
+
+      function drawTitle(){
+        ctx.save();
+        ctx.fillStyle = "rgba(233,236,246,0.92)";
+        ctx.font = "600 14px " + styles.getPropertyValue("--sans").trim();
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText("Carta X̄ — Medias diarias vs límites de control", padding.left, 10);
+        ctx.restore();
+      }
+
+      // Polyfill pequeño para roundRect si el navegador no lo tiene (Safari viejo, etc.)
+      if(!CanvasRenderingContext2D.prototype.roundRect){
+        CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
+          const rr = Math.min(r, w/2, h/2);
+          this.beginPath();
+          this.moveTo(x+rr, y);
+          this.arcTo(x+w, y, x+w, y+h, rr);
+          this.arcTo(x+w, y+h, x, y+h, rr);
+          this.arcTo(x, y+h, x, y, rr);
+          this.arcTo(x, y, x+w, y, rr);
+          this.closePath();
+          return this;
+        };
+      }
+
+      // ---- Dibujo final ----
+      clear();
+      drawTitle();
+      drawGrid();
+      drawAxes();
+      drawYTicks();
+      drawXTicks();
+
+      // Líneas de control
+      solidLine(xbarbar, COL.center);
+      dashedLine(UCL, COL.ucl);
+      dashedLine(LCL, COL.lcl);
+
+      labelLine(UCL, "LCS", COL.ucl);
+      labelLine(xbarbar, "LC", COL.center);
+      labelLine(LCL, "LCI", COL.lcl);
+
+      // Datos
+      drawDataSeries();
+    }
+
+    // -------------------------
+    // 9) BOOTSTRAP: INICIALIZACIÓN
+    // -------------------------
+    function init(){
+      renderTable();
+      renderKVs();
+      renderInterpretation();
+      drawXbarChart();
+    }
+
+    // Redibuja en resize para mantener nitidez y escalas
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(drawXbarChart, 120);
+    });
+
+    init();
+  </script>
+</body>
+</html>
